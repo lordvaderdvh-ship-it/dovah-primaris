@@ -45,3 +45,10 @@ self.addEventListener("fetch", event => {
     })
   );
 });
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.error("No se pudo activar el modo sin conexión:", error);
+    });
+  });
+}

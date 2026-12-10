@@ -78,32 +78,5 @@ function renderMemories(){
 $("saveMemory").addEventListener("click",()=>{const text=$("memoryInput").value.trim();if(!text)return;data.memories.unshift({id:crypto.randomUUID(),text,at:Date.now()});saveData();$("memoryInput").value="";renderMemories()});
 $("saveSettings").addEventListener("click",()=>{data.settings={tone:$("tone").value,ownerTitle:$("ownerTitle").value.trim()};saveData();alert("Configuración guardada en este dispositivo.")});
 $("tone").value=data.settings.tone||"balanced";$("ownerTitle").value=data.settings.ownerTitle||"";
-$("exportData").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="dovah-primaris-datos.json";a.click();URL.revokeObjectURL(url)});
-$("deleteData").addEventListener("click",()=>{if(confirm("Esto borrará recuerdos, historial y ajustes locales. ¿Continuar?")){localStorage.removeItem(DB_KEY);data=structuredClone(defaults);renderHistory();renderMemories();$("tone").value="balanced";$("ownerTitle").value=""}});
-document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll(".view").forEach(v=>{v.classList.toggle("active",v.id===`view-${tab.dataset.tab}`);v.hidden=v.id!==`view-${tab.dataset.tab}`});if(tab.dataset.tab==="memory")renderMemories()}));
-function updateConnection(){const online=navigator.onLine;$("connectionDot").parentElement.classList.toggle("offline",!online);$("connectionText").textContent=online?"En línea":"Sin conexión";$("offlineStatus").textContent=online?"LISTO PARA OFFLINE":"SIN CONEXIÓN";$("offlineStatus").className=online?"status ready":"status planned"}
-window.addEventListener("online",updateConnection);window.addEventListener("offline",updateConnection);
-renderHistory();renderMemories();updateConnection();
-if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
-{
-  "name": "Dovah Primaris",
-  "short_name": "Dovah",
-  "description": "Asistente personal modular con memoria local",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
-  "lang": "es"
-}
-const CACHE="dovah-primaris-v010";
-const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
-self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",event=>{
-  if(event.request.method!=="GET")return;
-  event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
-    if(response.ok && new URL(event.request.url).origin===self.location.origin){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}
-    return response;
-  }).catch(()=>caches.match("./index.html"))));
+$("exportData").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.
 });

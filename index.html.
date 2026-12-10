@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <meta name="description" content="Dovah Primaris, asistente personal">
+  <title>Dovah Primaris</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">DP</div>
+    <div>
+      <h1>DOVAH PRIMARIS</h1>
+      <p>Asistente personal · v0.1.0</p>
+    </div>
+    <span id="connectionText">En línea</span>
+  </header>
+
+  <main>
+    <section class="status">
+      <span id="connectionDot"></span>
+      <span id="offlineStatus">NÚCLEO LOCAL OPERATIVO</span>
+      <p>IA externa todavía no conectada.</p>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="chat">Chat</button>
+      <button class="tab" data-tab="memory">Memoria</button>
+      <button class="tab" data-tab="modules">Módulos</button>
+      <button class="tab" data-tab="settings">Ajustes</button>
+    </nav>
+
+    <section class="view active" id="view-chat">
+      <h2>Conversación</h2>
+      <div id="chatMessages" class="chat-messages"></div>
+      <form id="chatForm">
+        <input id="chatInput" type="text"
+          placeholder="Escribe a Dovah..." autocomplete="off">
+        <button type="submit">Enviar</button>
+      </form>
+      <button id="clearChat" class="secondary">Limpiar conversación</button>
+    </section>
+
+    <section class="view" id="view-memory" hidden>
+      <h2>Memoria</h2>
+      <p id="memoryCount">0 recuerdos</p>
+      <textarea id="memoryInput" placeholder="Escribe un recuerdo..."></textarea>
+      <button id="saveMemory">Guardar recuerdo</button>
+      <div id="memoryList"></div>
+    </section>
+
+    <section class="view" id="view-modules" hidden>
+      <h2>Módulos</h2>
+      <article class="module">Dovah Core · Núcleo local activo</article>
+      <article class="module">Dovah Memory · Memoria local</article>
+      <article class="module">Dovah Tools · Pendiente</article>
+      <article class="module">Dovah Evolution · Pendiente</article>
+      <article class="module">Dovah Guardian · Pendiente</article>
+    </section>
+
+    <section class="view" id="view-settings" hidden>
+      <h2>Configuración</h2>
+      <label for="tone">Personalidad</label>
+      <select id="tone">
+        <option value="balanced">Equilibrada</option>
+        <option value="concise">Concisa</option>
+        <option value="analytical">Analítica</option>
+      </select>
+      <label for="ownerTitle">Cómo dirigirse a ti</label>
+      <input id="ownerTitle" type="text" placeholder="Opcional">
+      <button id="saveSettings">Guardar configuración</button>
+      <button id="exportData" class="secondary">Exportar datos</button>
+      <button id="deleteData" class="danger">Borrar todos los datos</button>
+    </section>
+  </main>
+
+  <footer>DOVAH PRIMARIS · CONTROLADO POR SU PROPIETARIO</footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

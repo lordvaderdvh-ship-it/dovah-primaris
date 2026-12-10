@@ -1,18 +1,21 @@
-Dovah Primaris
+
+# Dovah Primaris
 
 Asistente personal modular en desarrollo.
 
-Versión
-
+## Versión
 0.1.0
 
-Estado del proyecto
+## Módulos
+- Dovah Core
+- Dovah Memory
+- Dovah Knowledge
+- Dovah Tools
+- Dovah Evolution
+- Dovah Guardian
 
-* Núcleo local en desarrollo.
-* Memoria local prevista.
-* Interfaz web en construcción.
-* Inteligencia artificial externa pendiente de conexión.
+## Objetivo
+Crear un asistente personal para iPhone con memoria local, herramientas y evolución supervisada.
 
-Objetivo
-
-Crear un asistente personal para iPhone, con memoria, herramientas y evolución supervisada.
+## Estado
+Proyecto en desarrollo. La inteligencia artificial externa todavía no está conectada.

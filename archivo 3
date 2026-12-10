@@ -1,0 +1,280 @@
+
+const DB_KEY = "dovah_primaris_v1";
+
+const defaults = {
+  messages: [],
+  memories: [],
+  settings: {
+    tone: "balanced",
+    ownerTitle: ""
+  }
+};
+
+let data = loadData();
+
+const $ = id => document.getElementById(id);
+
+function loadData() {
+  try {
+    return {
+      ...defaults,
+      ...JSON.parse(localStorage.getItem(DB_KEY) || "{}")
+    };
+  } catch {
+    return { ...defaults };
+  }
+}
+
+function saveData() {
+  localStorage.setItem(DB_KEY, JSON.stringify(data));
+}
+
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function addMessage(role, text, save = true) {
+  const node = document.createElement("article");
+  node.className = `message ${role}`;
+
+  node.innerHTML = `
+    <div class="avatar">${role === "assistant" ? "DP" : "TÚ"}</div>
+    <div>
+      <div class="message-label">
+        ${role === "assistant" ? "DOVAH PRIMARIS" : "TÚ"}
+      </div>
+      <p>${escapeHTML(text)}</p>
+    </div>
+  `;
+
+  $("chatMessages").append(node);
+  $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+
+  if (save) {
+    data.messages.push({
+      role,
+      text,
+      at: Date.now()
+    });
+    saveData();
+  }
+}
+
+function localReply(text) {
+  const message = text.toLowerCase();
+
+  if (/hola|buenos días|buenas tardes|buenas noches/.test(message)) {
+    return "Saludos. Mi núcleo local está operativo. Todavía no tengo conectado un modelo de inteligencia artificial.";
+  }
+
+  if (/quién eres|quien eres|qué eres|que eres/.test(message)) {
+    return "Soy Dovah Primaris, tu asistente personal en desarrollo. Mi memoria local está preparada, pero todavía no dispongo de inteligencia artificial externa.";
+  }
+
+  if (/recuerda|memoriza|guarda/.test(message)) {
+    return "Puedo guardar esa información. Abre la pestaña Memoria, escribe el recuerdo y pulsa Guardar en este dispositivo.";
+  }
+
+  if (/ayuda|qué puedes hacer|que puedes hacer/.test(message)) {
+    return "Puedo mantener conversaciones locales, guardar recuerdos, conservar el historial y permitirte configurar mi personalidad. Las funciones de IA todavía no están conectadas.";
+  }
+
+  if (/gracias/.test(message)) {
+    return "A tu disposición. Seguimos construyendo el sistema paso a paso.";
+  }
+
+  if (data.settings.tone === "concise") {
+    return "Mensaje recibido. Mi IA todavía no está conectada.";
+  }
+
+  if (data.settings.tone === "analytical") {
+    return "He registrado tu mensaje en el historial local. El análisis avanzado requiere conectar un modelo de inteligencia artificial mediante un servidor seguro.";
+  }
+
+  return "He recibido tu mensaje y lo he guardado. Todavía no puedo generar respuestas inteligentes porque no hay ningún modelo de IA conectado. No voy a fingir una conexión que no existe.";
+}
+
+function renderHistory() {
+  const box = $("chatMessages");
+  box.innerHTML = "";
+
+  if (!data.messages.length) {
+    addMessage(
+      "assistant",
+      "Estoy aquí. Mi núcleo local está activo. Todavía no tengo conectado un modelo de IA. ¿Qué deseas hacer?",
+      false
+    );
+    return;
+  }
+
+  data.messages.forEach(message => {
+    addMessage(message.role, message.text, false);
+  });
+}
+
+$("chatForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const text = $("chatInput").value.trim();
+  if (!text) return;
+
+  addMessage("user", text);
+  $("chatInput").value = "";
+
+  addMessage("assistant", localReply(text));
+});
+
+$("clearChat").addEventListener("click", () => {
+  if (confirm("¿Borrar el historial de conversaciones?")) {
+    data.messages = [];
+    saveData();
+    renderHistory();
+  }
+});
+
+function renderMemories() {
+  $("memoryCount").textContent =
+    `${data.memories.length} recuerdos`;
+
+  const list = $("memoryList");
+  list.innerHTML = "";
+
+  if (!data.memories.length) {
+    list.innerHTML =
+      '<div class="microcopy">Todavía no hay recuerdos guardados.</div>';
+    return;
+  }
+
+  data.memories.forEach(memory => {
+    const item = document.createElement("article");
+    item.className = "memory-item";
+
+    item.innerHTML = `
+      <button class="delete-memory" data-id="${memory.id}">
+        Eliminar
+      </button>
+      <p>${escapeHTML(memory.text)}</p>
+      <small>${new Date(memory.at).toLocaleString("es-ES")}</small>
+    `;
+
+    list.append(item);
+  });
+
+  list.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+      data.memories = data.memories.filter(
+        memory => memory.id !== button.dataset.id
+      );
+
+      saveData();
+      renderMemories();
+    });
+  });
+}
+
+$("saveMemory").addEventListener("click", () => {
+  const text = $("memoryInput").value.trim();
+  if (!text) return;
+
+  data.memories.unshift({
+    id: crypto.randomUUID(),
+    text,
+    at: Date.now()
+  });
+
+  saveData();
+  $("memoryInput").value = "";
+  renderMemories();
+});
+
+$("saveSettings").addEventListener("click", () => {
+  data.settings = {
+    tone: $("tone").value,
+    ownerTitle: $("ownerTitle").value.trim()
+  };
+
+  saveData();
+  alert("Configuración guardada en este dispositivo.");
+});
+
+$("tone").value = data.settings.tone || "balanced";
+$("ownerTitle").value = data.settings.ownerTitle || "";
+
+$("exportData").addEventListener("click", () => {
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "dovah-primaris-datos.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+});
+
+$("deleteData").addEventListener("click", () => {
+  if (confirm("¿Borrar todos los datos locales?")) {
+    localStorage.removeItem(DB_KEY);
+    location.reload();
+  }
+});
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(item => {
+      item.classList.toggle("active", item === tab);
+    });
+
+    document.querySelectorAll(".view").forEach(view => {
+      const active = view.id === `view-${tab.dataset.tab}`;
+
+      view.classList.toggle("active", active);
+      view.hidden = !active;
+    });
+
+    if (tab.dataset.tab === "memory") {
+      renderMemories();
+    }
+  });
+});
+
+function updateConnection() {
+  const online = navigator.onLine;
+
+  $("connectionDot").parentElement.classList.toggle(
+    "offline",
+    !online
+  );
+
+  $("connectionText").textContent =
+    online ? "En línea" : "Sin conexión";
+
+  $("offlineStatus").textContent =
+    online ? "LISTO PARA OFFLINE" : "SIN CONEXIÓN";
+
+  $("offlineStatus").className =
+    online ? "status ready" : "status planned";
+}
+
+window.addEventListener("online", updateConnection);
+window.addEventListener("offline", updateConnection);
+
+renderHistory();
+renderMemories();
+updateConnection();
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}

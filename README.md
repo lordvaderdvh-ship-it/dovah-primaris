@@ -50,33 +50,4 @@ function localReply(text){
   if(/hola|buenos días|buenas tardes|buenas noches/.test(t)) return "Saludos. Mi núcleo local está operativo. Todavía no tengo conectado un modelo de IA, así que mis respuestas son básicas. Puedes guardar información en el módulo Memoria.";
   if(/quién eres|quien eres|qué eres|que eres/.test(t)) return "Soy Dovah Primaris, una primera versión de un asistente personal. Mi identidad y mis datos locales están aquí, pero aún no dispongo de razonamiento avanzado ni de conexión con una IA externa.";
   if(/recuerda|memoriza|guarda/.test(t)) return "Puedo guardar esa información en Memoria. Abre la pestaña Memoria, añádela y pulsa «Guardar en este dispositivo».";
-  if(/ayuda|qué puedes hacer|que puedes hacer/.test(t)) return "En esta versión puedo mantener este historial en el navegador, guardar y borrar recuerdos locales, exportar tus datos y mostrar el estado de los módulos. No puedo buscar en internet, ejecutar acciones externas ni responder con un modelo de IA todavía.";
-  if(/gracias/.test(t)) return "A tu disposición. Seguimos construyendo el sistema paso a paso.";
-  const tone=data.settings.tone;
-  if(tone==="concise") return "Mensaje recibido. Mi IA todavía no está conectada; por ahora puedo conservar esta conversación localmente.";
-  if(tone==="analytical") return "He registrado tu mensaje en el historial local. Análisis avanzado no disponible: esta versión todavía no está conectada a un modelo de IA. La conexión futura deberá realizarse mediante un servidor intermediario seguro.";
-  return "He recibido tu mensaje y lo he guardado en el historial local. Todavía no puedo generar una respuesta inteligente porque no hay ningún modelo de IA conectado. Esta limitación es intencionada: no voy a fingir una conexión que no existe.";
-}
-function renderHistory(){
-  const box=$("chatMessages");box.innerHTML="";
-  if(!data.messages.length){addMessage("assistant","Estoy aquí. Esta primera versión funciona localmente: puedo conservar notas y conversaciones en este dispositivo, pero todavía no tengo conectado un modelo de IA. ¿Qué deseas hacer?",false);return}
-  data.messages.forEach(m=>addMessage(m.role,m.text,false));
-}
-$("chatForm").addEventListener("submit",e=>{
-  e.preventDefault();const text=$("chatInput").value.trim();if(!text)return;
-  addMessage("user",text);$("chatInput").value="";
-  addMessage("assistant",localReply(text));
-});
-$("clearChat").addEventListener("click",()=>{if(confirm("¿Borrar el historial de conversaciones?")){data.messages=[];saveData();renderHistory()}});
-function renderMemories(){
-  $("memoryCount").textContent=`${data.memories.length} ${data.memories.length===1?"recuerdo":"recuerdos"}`;
-  const list=$("memoryList");list.innerHTML="";
-  if(!data.memories.length){list.innerHTML='<div class="microcopy">Todavía no hay recuerdos guardados.</div>';return}
-  data.memories.forEach(m=>{const el=document.createElement("article");el.className="memory-item";el.innerHTML=`<button class="delete-memory" data-id="${m.id}">Eliminar</button><p>${escapeHTML(m.text)}</p><small>${new Date(m.at).toLocaleString("es-ES")}</small>`;list.append(el)});
-  list.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{data.memories=data.memories.filter(m=>m.id!==b.dataset.id);saveData();renderMemories()}));
-}
-$("saveMemory").addEventListener("click",()=>{const text=$("memoryInput").value.trim();if(!text)return;data.memories.unshift({id:crypto.randomUUID(),text,at:Date.now()});saveData();$("memoryInput").value="";renderMemories()});
-$("saveSettings").addEventListener("click",()=>{data.settings={tone:$("tone").value,ownerTitle:$("ownerTitle").value.trim()};saveData();alert("Configuración guardada en este dispositivo.")});
-$("tone").value=data.settings.tone||"balanced";$("ownerTitle").value=data.settings.ownerTitle||"";
-$("exportData").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.
-});
+  if(/ayuda|qué puedes hacer|que puedes hacer/.test(t)) return "En 

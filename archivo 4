@@ -1,0 +1,11 @@
+{
+  "name": "Dovah Primaris",
+  "short_name": "Dovah",
+  "description": "Asistente personal modular con memoria local",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "lang": "es"
+}

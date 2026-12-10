@@ -85,3 +85,14 @@ function updateConnection(){const online=navigator.onLine;$("connectionDot").par
 window.addEventListener("online",updateConnection);window.addEventListener("offline",updateConnection);
 renderHistory();renderMemories();updateConnection();
 if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+{
+  "name": "Dovah Primaris",
+  "short_name": "Dovah",
+  "description": "Asistente personal modular con memoria local",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "lang": "es"
+}
